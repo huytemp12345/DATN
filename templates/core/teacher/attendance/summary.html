@@ -1,0 +1,475 @@
+{# teacher/attendance/summary.html #}
+{#{% extends 'core/base.html' %}#}
+{#{% load custom_filters %}#}
+{##}
+{#{% block title %}Tổng quan điểm danh{% endblock %}#}
+{##}
+{#{% block sidebar %}#}
+{#{% include 'core/partials/sidebar_teacher.html' %}#}
+{#{% endblock %}#}
+{##}
+{#{% block page_title %}Tổng quan điểm danh{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#<div class="container-fluid">#}
+{#    <div class="table-container">#}
+{#        <!-- Header -->#}
+{#        <div class="d-flex justify-content-between align-items-center mb-4">#}
+{#            <div>#}
+{#                <h5>#}
+{#                    <i class="fas fa-clipboard-list me-2"></i>#}
+{#                    Tổng quan điểm danh - {{ course.subject.name }}#}
+{#                </h5>#}
+{#                <p class="text-muted mb-0">#}
+{#                    Lớp {{ course.class_assigned.name }} - {{ course.semester }}#}
+{#                </p>#}
+{#            </div>#}
+{#            <div>#}
+{#                {% if is_finalized %}#}
+{#                    <span class="badge bg-success fs-6">#}
+{#                        <i class="fas fa-lock"></i> Đã kết thúc#}
+{#                    </span>#}
+{#                {% else %}#}
+{#                    <span class="badge bg-warning fs-6">#}
+{#                        <i class="fas fa-unlock"></i> Đang mở#}
+{#                    </span>#}
+{#                {% endif %}#}
+{#                <a href="{% url 'core:teacher_attendance' %}" class="btn btn-secondary btn-sm ms-2">#}
+{#                    <i class="fas fa-arrow-left"></i> Quay lại#}
+{#                </a>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        <!-- Thống kê -->#}
+{#        <div class="row g-3 mb-4">#}
+{#            <div class="col-md-6">#}
+{#                <div class="alert alert-info mb-0">#}
+{#                    <strong><i class="fas fa-calendar-check me-2"></i>Tổng số buổi:</strong>#}
+{#                    <span class="fs-5">{{ total_sessions }} buổi</span>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="col-md-6">#}
+{#                <div class="alert alert-primary mb-0">#}
+{#                    <strong><i class="fas fa-users me-2"></i>Tổng sinh viên:</strong>#}
+{#                    <span class="fs-5">{{ attendance_matrix|length }} sinh viên</span>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        {% if total_sessions == 0 %}#}
+{#        <div class="alert alert-warning">#}
+{#            <i class="fas fa-exclamation-triangle me-2"></i>#}
+{#            Chưa có buổi điểm danh nào. Vui lòng điểm danh trước khi xem tổng quan.#}
+{#        </div>#}
+{#        {% else %}#}
+{##}
+{#        <!-- Bảng điểm danh -->#}
+{#        <div class="table-responsive">#}
+{#            <table class="table table-bordered table-hover table-sm">#}
+{#                <thead class="table-success">#}
+{#                    <tr>#}
+{#                        <th style="width: 50px; position: sticky; left: 0; background: #198754; color: white; z-index: 10;">STT</th>#}
+{#                        <th style="width: 100px; position: sticky; left: 50px; background: #198754; color: white; z-index: 10;">Mã SV</th>#}
+{#                        <th style="width: 200px; position: sticky; left: 150px; background: #198754; color: white; z-index: 10;">Họ tên</th>#}
+{##}
+{#                        <!-- Các ngày điểm danh -->#}
+{#                        {% for date in attendance_dates %}#}
+{#                        <th class="text-center" style="width: 80px;">#}
+{#                            <div>{{ date|date:"d/m" }}</div>#}
+{#                            <small class="text-muted">({{ date|date:"D" }})</small>#}
+{#                        </th>#}
+{#                        {% endfor %}#}
+{##}
+{#                        <th class="text-center bg-light" style="width: 100px;">Tổng vắng</th>#}
+{#                        <th class="text-center bg-light" style="width: 80px;">Tỷ lệ</th>#}
+{#                    </tr>#}
+{#                </thead>#}
+{#                <tbody>#}
+{#                    {% for row in attendance_matrix %}#}
+{#                    <tr {% if row.absent_rate > 20 %}class="table-danger"{% elif row.absent_rate > 15 %}class="table-warning"{% endif %}>#}
+{#                        <td style="position: sticky; left: 0; background: white; z-index: 5;">{{ forloop.counter }}</td>#}
+{#                        <td style="position: sticky; left: 50px; background: white; z-index: 5;">#}
+{#                            <span class="badge bg-secondary">{{ row.student.student_id }}</span>#}
+{#                        </td>#}
+{#                        <td style="position: sticky; left: 150px; background: white; z-index: 5;">#}
+{#                            <strong>{{ row.student.name }}</strong>#}
+{#                        </td>#}
+{##}
+{#                        <!-- Các ô điểm danh -->#}
+{#                        {% for date in attendance_dates %}#}
+{#                        <td class="text-center">#}
+{#                            {% with status=row.attendance_by_date|get_item:date %}#}
+{#                                {% if status == 'present' %}#}
+{#                                    <i class="fas fa-check text-success fs-5"></i>#}
+{#                                {% elif status == 'absent' %}#}
+{#                                    <i class="fas fa-times text-danger fs-5"></i>#}
+{#                                {% elif status == 'excused' %}#}
+{#                                    <i class="fas fa-minus text-warning fs-5"></i>#}
+{#                                {% else %}#}
+{#                                    <span class="text-muted">-</span>#}
+{#                                {% endif %}#}
+{#                            {% endwith %}#}
+{#                        </td>#}
+{#                        {% endfor %}#}
+{##}
+{#                        <td class="text-center bg-light">#}
+{#                            <strong class="{% if row.absent_rate > 20 %}text-danger{% endif %}">#}
+{#                                {{ row.total_absent }}/{{ row.total_sessions }}#}
+{#                            </strong>#}
+{#                        </td>#}
+{#                        <td class="text-center bg-light">#}
+{#                            <span class="badge#}
+{#                                {% if row.absent_rate > 20 %}bg-danger#}
+{#                                {% elif row.absent_rate > 15 %}bg-warning#}
+{#                                {% elif row.absent_rate > 10 %}bg-info#}
+{#                                {% else %}bg-success{% endif %}">#}
+{#                                {{ row.absent_rate|floatformat:1 }}%#}
+{#                            </span>#}
+{#                        </td>#}
+{#                    </tr>#}
+{#                    {% endfor %}#}
+{#                </tbody>#}
+{#            </table>#}
+{#        </div>#}
+{##}
+{#        <!-- Chú thích -->#}
+{#        <div class="alert alert-light mt-3">#}
+{#            <h6><i class="fas fa-info-circle me-2"></i>Chú thích:</h6>#}
+{#            <div class="row">#}
+{#                <div class="col-md-4">#}
+{#                    <i class="fas fa-check text-success me-1"></i> Có mặt (Present)#}
+{#                </div>#}
+{#                <div class="col-md-4">#}
+{#                    <i class="fas fa-times text-danger me-1"></i> Vắng không phép (Absent)#}
+{#                </div>#}
+{#                <div class="col-md-4">#}
+{#                    <i class="fas fa-minus text-warning me-1"></i> Vắng có phép (Excused)#}
+{#                </div>#}
+{#            </div>#}
+{#            <hr>#}
+{#            <small class="text-muted">#}
+{#                <strong>Lưu ý:</strong> Tỷ lệ vắng chỉ tính <strong>"Vắng không phép"</strong>, không tính "Vắng có phép"#}
+{#            </small>#}
+{#        </div>#}
+{##}
+{#        <!-- Nút kết thúc -->#}
+{#        {% if not is_finalized %}#}
+{#        <div class="alert alert-warning mt-4">#}
+{#            <h6><i class="fas fa-exclamation-triangle"></i> Lưu ý trước khi kết thúc:</h6>#}
+{#            <ul class="mb-0">#}
+{#                <li>Sinh viên vắng <strong>> 20%</strong> số buổi học (chỉ tính vắng không phép) sẽ bị <strong>điểm cuối kỳ = 0</strong></li>#}
+{#                <li>Hành động này <strong class="text-danger">KHÔNG THỂ HOÀN TÁC</strong></li>#}
+{#                <li>Sau khi kết thúc, không thể nhập/sửa điểm danh nữa</li>#}
+{#            </ul>#}
+{#        </div>#}
+{##}
+{#        <div class="text-center mt-4">#}
+{#            <button type="button"#}
+{#                    class="btn btn-danger btn-lg"#}
+{#                    data-bs-toggle="modal"#}
+{#                    data-bs-target="#finalizeModal">#}
+{#                <i class="fas fa-lock me-2"></i>Kết thúc điểm danh môn học#}
+{#            </button>#}
+{#        </div>#}
+{#        {% else %}#}
+{#        <div class="alert alert-success mt-4">#}
+{#            <i class="fas fa-check-circle me-2"></i>#}
+{#            <strong>Điểm danh đã kết thúc.</strong> Không thể chỉnh sửa.#}
+{#        </div>#}
+{#        {% endif %}#}
+{##}
+{#        {% endif %}#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<!-- Modal xác nhận -->#}
+{#{% if not is_finalized %}#}
+{#<div class="modal fade" id="finalizeModal" tabindex="-1">#}
+{#    <div class="modal-dialog">#}
+{#        <div class="modal-content">#}
+{#            <div class="modal-header bg-danger text-white">#}
+{#                <h5 class="modal-title">#}
+{#                    <i class="fas fa-exclamation-triangle me-2"></i>#}
+{#                    Xác nhận kết thúc điểm danh#}
+{#                </h5>#}
+{#                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>#}
+{#            </div>#}
+{#            <div class="modal-body">#}
+{#                <p><strong>Bạn có chắc chắn muốn kết thúc điểm danh môn này?</strong></p>#}
+{#                <p>Hệ thống sẽ:</p>#}
+{#                <ul>#}
+{#                    <li>Tự động xử lý sinh viên vắng > 20% (chỉ tính vắng không phép)</li>#}
+{#                    <li>Đặt điểm cuối kỳ = 0 cho sinh viên vi phạm</li>#}
+{#                    <li>Khóa chức năng điểm danh (không thể sửa)</li>#}
+{#                </ul>#}
+{#                <div class="alert alert-danger mb-0">#}
+{#                    <strong><i class="fas fa-exclamation-circle me-2"></i>Hành động này KHÔNG THỂ HOÀN TÁC!</strong>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="modal-footer">#}
+{#                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">#}
+{#                    <i class="fas fa-times me-1"></i>Hủy#}
+{#                </button>#}
+{#                <form method="POST" action="{% url 'core:teacher_attendance_finalize' course.pk %}" style="display: inline;">#}
+{#                    {% csrf_token %}#}
+{#                    <button type="submit" class="btn btn-danger">#}
+{#                        <i class="fas fa-lock me-2"></i>Xác nhận kết thúc#}
+{#                    </button>#}
+{#                </form>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{#{% endif %}#}
+{##}
+{#<style>#}
+{#/* Sticky columns cho bảng cuộn ngang */#}
+{#.table-responsive {#}
+{#    overflow-x: auto;#}
+{#}#}
+{##}
+{#@media (max-width: 1400px) {#}
+{#    .table-responsive {#}
+{#        max-width: 100%;#}
+{#    }#}
+{#}#}
+{#</style>#}
+{#{% endblock %}#}
+
+{# teacher/attendance/summary.html #}
+{% extends 'core/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Tổng quan điểm danh{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Tổng quan điểm danh{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h5>
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Tổng quan điểm danh - {{ course.subject.name }}
+                </h5>
+                <p class="text-muted mb-0">
+                    Lớp {{ course.class_assigned.name }} - {{ course.semester }}
+                </p>
+            </div>
+            <div>
+                {% if course.attendance_locked %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-lock"></i> Đã kết thúc
+                    </span>
+                {% else %}
+                    <span class="badge bg-warning fs-6">
+                        <i class="fas fa-unlock"></i> Đang mở
+                    </span>
+                {% endif %}
+                <a href="{% url 'core:teacher_attendance' %}" class="btn btn-secondary btn-sm ms-2">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="alert alert-info mb-0">
+                    <strong><i class="fas fa-calendar-check me-2"></i>Tổng số buổi:</strong>
+                    <span class="fs-5">{{ total_sessions }} buổi</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-primary mb-0">
+                    <strong><i class="fas fa-users me-2"></i>Tổng sinh viên:</strong>
+                    <span class="fs-5">{{ attendance_matrix|length }} sinh viên</span>
+                </div>
+            </div>
+        </div>
+
+        {% if total_sessions == 0 %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Chưa có buổi điểm danh nào. Vui lòng điểm danh trước khi xem tổng quan.
+        </div>
+        {% else %}
+
+        <!-- Bảng điểm danh -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+                <thead class="table-success">
+                    <tr>
+                        <th style="width: 50px; position: sticky; left: 0; background: #198754; color: white; z-index: 10;">STT</th>
+                        <th style="width: 100px; position: sticky; left: 50px; background: #198754; color: white; z-index: 10;">Mã SV</th>
+                        <th style="width: 200px; position: sticky; left: 150px; background: #198754; color: white; z-index: 10;">Họ tên</th>
+
+                        <!-- Các ngày điểm danh -->
+                        {% for date in attendance_dates %}
+                        <th class="text-center" style="width: 80px;">
+                            <div>{{ date|date:"d/m" }}</div>
+                            <small class="text-muted">({{ date|date:"D" }})</small>
+                        </th>
+                        {% endfor %}
+
+                        <th class="text-center bg-light" style="width: 100px;">Tổng vắng</th>
+                        <th class="text-center bg-light" style="width: 80px;">Tỷ lệ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attendance_matrix %}
+                    <tr {% if row.absent_rate > 20 %}class="table-danger"{% elif row.absent_rate > 15 %}class="table-warning"{% endif %}>
+                        <td style="position: sticky; left: 0; background: white; z-index: 5;">{{ forloop.counter }}</td>
+                        <td style="position: sticky; left: 50px; background: white; z-index: 5;">
+                            <span class="badge bg-secondary">{{ row.student.student_id }}</span>
+                        </td>
+                        <td style="position: sticky; left: 150px; background: white; z-index: 5;">
+                            <strong>{{ row.student.name }}</strong>
+                        </td>
+
+                        <!-- Các ô điểm danh -->
+                        {% for date in attendance_dates %}
+                        <td class="text-center">
+                            {% with status=row.attendance_by_date|get_item:date %}
+                                {% if status == 'present' %}
+                                    <i class="fas fa-check text-success fs-5"></i>
+                                {% elif status == 'absent' %}
+                                    <i class="fas fa-times text-danger fs-5"></i>
+                                {% elif status == 'excused' %}
+                                    <i class="fas fa-minus text-warning fs-5"></i>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+
+                        <td class="text-center bg-light">
+                            <strong class="{% if row.absent_rate > 20 %}text-danger{% endif %}">
+                                {{ row.total_absent }}/{{ total_sessions }}
+                            </strong>
+                        </td>
+                        <td class="text-center bg-light">
+                            <span class="badge
+                                {% if row.absent_rate > 20 %}bg-danger
+                                {% elif row.absent_rate > 15 %}bg-warning
+                                {% elif row.absent_rate > 10 %}bg-info
+                                {% else %}bg-success{% endif %}">
+                                {{ row.absent_rate|floatformat:1 }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Chú thích -->
+        <div class="alert alert-light mt-3">
+            <h6><i class="fas fa-info-circle me-2"></i>Chú thích:</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <i class="fas fa-check text-success me-1"></i> Có mặt (Present)
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-times text-danger me-1"></i> Vắng không phép (Absent)
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-minus text-warning me-1"></i> Vắng có phép (Excused)
+                </div>
+            </div>
+            <hr>
+            <small class="text-muted">
+                <strong>Lưu ý:</strong> Tỷ lệ vắng chỉ tính <strong>"Vắng không phép"</strong>, không tính "Vắng có phép"
+            </small>
+        </div>
+
+        <!-- Nút kết thúc -->
+        {% if not course.attendance_locked %}
+        <div class="alert alert-warning mt-4">
+            <h6><i class="fas fa-exclamation-triangle"></i> Lưu ý trước khi kết thúc:</h6>
+            <ul class="mb-0">
+                <li>Sinh viên vắng <strong>> 20%</strong> số buổi học (chỉ tính vắng không phép) sẽ bị <strong>điểm cuối kỳ = 0</strong></li>
+                <li>Hành động này <strong class="text-danger">KHÔNG THỂ HOÀN TÁC</strong></li>
+                <li>Sau khi kết thúc, không thể nhập/sửa điểm danh nữa</li>
+            </ul>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="button"
+                    class="btn btn-danger btn-lg"
+                    data-bs-toggle="modal"
+                    data-bs-target="#finalizeModal">
+                <i class="fas fa-lock me-2"></i>Kết thúc điểm danh môn học
+            </button>
+        </div>
+        {% else %}
+        <div class="alert alert-success mt-4">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Điểm danh đã kết thúc.</strong> Không thể chỉnh sửa.
+        </div>
+        {% endif %}
+
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal xác nhận -->
+{% if not course.attendance_locked %}
+<div class="modal fade" id="finalizeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Xác nhận kết thúc điểm danh
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Bạn có chắc chắn muốn kết thúc điểm danh môn này?</strong></p>
+                <p>Hệ thống sẽ:</p>
+                <ul>
+                    <li>Tự động xử lý sinh viên vắng > 20% (chỉ tính vắng không phép)</li>
+                    <li>Đặt điểm cuối kỳ = 0 cho sinh viên vi phạm</li>
+                    <li>Khóa chức năng điểm danh (không thể sửa)</li>
+                </ul>
+                <div class="alert alert-danger mb-0">
+                    <strong><i class="fas fa-exclamation-circle me-2"></i>Hành động này KHÔNG THỂ HOÀN TÁC!</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Hủy
+                </button>
+                <form method="POST" action="{% url 'core:teacher_attendance_finalize' course.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-lock me-2"></i>Xác nhận kết thúc
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* Sticky columns cho bảng cuộn ngang */
+.table-responsive {
+    overflow-x: auto;
+}
+
+@media (max-width: 1400px) {
+    .table-responsive {
+        max-width: 100%;
+    }
+}
+</style>
+{% endblock %}

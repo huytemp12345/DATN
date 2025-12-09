@@ -1,0 +1,146 @@
+{#teacher/grading#}
+{% extends 'core/base.html' %}
+{% load static %}
+{% block extra_css %}
+<link href="{% static 'css/components/grading.css' %}" rel="stylesheet">
+{% endblock %}
+{% load custom_filters %}
+
+{% block title %}Nhập điểm - {{ course.subject.name }}{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Nhập điểm sinh viên{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h5><i class="fas fa-star me-2"></i>Nhập điểm sinh viên</h5>
+                <p class="text-muted mb-0">
+                    <strong>{{ course.subject.name }}</strong> - {{ course.class_assigned.name }} ({{ course.semester }})
+                </p>
+            </div>
+            <a href="{% url 'core:teacher_grading' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+
+        <!-- Hướng dẫn -->
+        <div class="alert alert-info mb-4">
+            <h6><i class="fas fa-info-circle me-2"></i>Hướng dẫn nhập điểm:</h6>
+            <ul class="mb-0">
+                <li>Điểm giữa kỳ (GK) và cuối kỳ (CK) phải từ 0 đến 10</li>
+                <li><strong>Điểm tổng kết tính như sau:</strong>
+                    <ul>
+                        <li>Nếu có cả GK và CK: <strong>TB = GK × 0.4 + CK × 0.6</strong></li>
+                        <li>Nếu chỉ có CK: <strong>TB = CK</strong> (môn đặc biệt)</li>
+                        <li>Nếu chỉ có GK: Chưa tính TB (chờ điểm CK)</li>
+                    </ul>
+                </li>
+                <li>Để trống nếu chưa có điểm</li>
+                <li>Nhấn "Lưu điểm" để lưu toàn bộ điểm đã nhập</li>
+            </ul>
+        </div>
+
+        <form method="POST" id="gradingForm">
+            {% csrf_token %}
+
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-warning">
+                        <tr>
+                            <th style="width: 60px;">STT</th>
+                            <th style="width: 120px;">Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th style="width: 120px;">Điểm GK<br><small>(0-10)</small></th>
+                            <th style="width: 120px;">Điểm CK<br><small>(0-10)</small></th>
+                            <th style="width: 100px;">Điểm TB</th>
+                            <th style="width: 100px;">Điểm chữ</th>
+                            <th style="width: 120px;">Xếp loại</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        {% with grade=grades_dict|get_item:student.id %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><span class="badge bg-secondary">{{ student.student_id }}</span></td>
+                            <td><strong>{{ student.name }}</strong></td>
+                            <td>
+                                <input type="number"
+                                       name="midterm_{{ student.id }}"
+                                       class="form-control grade-input"
+                                       min="0"
+                                       max="10"
+                                       step="0.1"
+                                       value="{{ grade.midterm|to_decimal }}"
+                                       data-student="{{ student.id }}"
+                                       oninput="calculateAverage({{ student.id }})">
+                            </td>
+                            <td>
+                                <input type="number"
+                                       name="final_{{ student.id }}"
+                                       class="form-control grade-input"
+                                       min="0"
+                                       max="10"
+                                       step="0.1"
+                                       value="{{ grade.final|to_decimal }}"
+                                       data-student="{{ student.id }}"
+                                       oninput="calculateAverage({{ student.id }})">
+                            </td>
+                            <td class="text-center">
+                                <strong id="avg_{{ student.id }}">
+                                    {% if grade and grade.total is not None %}{{ grade.total }}{% else %}--{% endif %}
+                                </strong>
+                            </td>
+                            <td class="text-center">
+                                <span id="letter_{{ student.id }}" class="badge
+                                    {% if grade and grade.total >= 8.5 %}bg-success
+                                    {% elif grade and grade.total >= 7.0 %}bg-primary
+                                    {% elif grade and grade.total >= 5.5 %}bg-warning
+                                    {% elif grade and grade.total >= 4.0 %}bg-danger
+                                    {% elif grade and grade.total is not None %}bg-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {% if grade %}{{ grade.get_grade_letter }}{% else %}N/A{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span id="class_{{ student.id }}" class="badge
+                                    {% if grade and grade.total >= 8.5 %}bg-success
+                                    {% elif grade and grade.total >= 7.0 %}bg-primary
+                                    {% elif grade and grade.total >= 5.5 %}bg-warning
+                                    {% elif grade and grade.total >= 4.0 %}bg-danger
+                                    {% elif grade and grade.total %}bg-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {% if grade %}{{ grade.get_classification }}{% else %}Chưa có{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center mt-4">
+                <button type="submit" class="btn btn-warning btn-lg">
+                    <i class="fas fa-save me-2"></i>Lưu điểm
+                </button>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Lớp này chưa có sinh viên nào.
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% endblock %}

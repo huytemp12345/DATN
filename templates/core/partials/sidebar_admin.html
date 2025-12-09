@@ -1,0 +1,55 @@
+{% load static %}
+
+<div class="text-center mb-4">
+    <i class="fas fa-graduation-cap fa-3x mb-2"></i>
+    <h5>EduManager</h5>
+    <small>{{ user.get_role_display }}</small>
+</div>
+
+<nav class="nav flex-column">
+    <a href="{% url 'core:dashboard' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+    </a>
+
+    <a href="{% url 'core:department_list' %}"
+       class="nav-link {% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-building me-2"></i>Quản lý Khoa
+    </a>
+
+    <a href="{% url 'core:program_list' %}"
+       class="nav-link {% if 'program' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-graduation-cap me-2"></i>Quản lý Chương trình
+    </a>
+
+    <a href="{% url 'core:class_list' %}"
+       class="nav-link {% if 'class' in request.resolver_match.url_name and 'classes' in request.path %}active{% endif %}">
+        <i class="fas fa-users me-2"></i>Quản lý Lớp
+    </a>
+
+    <a href="{% url 'core:subject_list' %}"
+       class="nav-link {% if 'subject' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-book me-2"></i>Quản lý Môn học
+    </a>
+
+    <a href="{% url 'core:teacher_list' %}"
+       class="nav-link {% if 'teacher' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-chalkboard-teacher me-2"></i>Quản lý Giảng viên
+    </a>
+
+    <a href="{% url 'core:student_list' %}"
+       class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-user-graduate me-2"></i>Quản lý Sinh viên
+    </a>
+
+    <a href="{% url 'core:course_list' %}"
+       class="nav-link {% if 'course' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-calendar-alt me-2"></i>Quản lý Lớp học phần
+    </a>
+
+    <hr style="background-color: rgba(255,255,255,0.3); height: 1px; border: none;">
+
+    <a href="/admin/" class="nav-link" target="_blank">
+        <i class="fas fa-cog me-2"></i>Django Admin
+    </a>
+</nav>

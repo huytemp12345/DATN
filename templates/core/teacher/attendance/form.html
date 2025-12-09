@@ -1,0 +1,175 @@
+{#teacher/attendance#}
+{% extends 'core/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Điểm danh - {{ course.subject.name }}{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Điểm danh sinh viên{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h5><i class="fas fa-clipboard-list me-2"></i>Điểm danh sinh viên</h5>
+                <p class="text-muted mb-0">
+                    <strong>{{ course.subject.name }}</strong> - {{ course.class_assigned.name }} ({{ course.semester }})
+                </p>
+            </div>
+            <a href="{% url 'core:teacher_attendance' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Chọn ngày -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="attendance_date" class="form-label">
+                        <i class="fas fa-calendar me-1"></i>Ngày điểm danh:
+                    </label>
+                    <input type="date" 
+                           class="form-control" 
+                           id="attendance_date" 
+                           name="attendance_date" 
+                           value="{{ attendance_date }}"
+                           max="{{ today|date:'Y-m-d' }}"
+                           onchange="window.location.href='?date=' + this.value">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label d-block">&nbsp;</label>
+                    <div class="alert alert-info mb-0 py-2">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Lưu ý:</strong> Chọn ngày để xem/chỉnh sửa điểm danh. Thay đổi ngày sẽ tải lại trang.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Thống kê nhanh -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center py-2">
+                            <h6 class="mb-0">Tổng số SV: <strong>{{ students.count }}</strong></h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="checkAll('present')">
+                            <i class="fas fa-check-circle me-1"></i>Tất cả có mặt
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="checkAll('excused')">
+                            <i class="fas fa-exclamation-circle me-1"></i>Tất cả vắng có phép
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="checkAll('absent')">
+                            <i class="fas fa-times-circle me-1"></i>Tất cả vắng không phép
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bảng điểm danh -->
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-success">
+                        <tr>
+                            <th style="width: 60px;">STT</th>
+                            <th style="width: 120px;">Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th style="width: 150px;" class="text-center">
+                                <i class="fas fa-check-circle text-success me-1"></i>Có mặt
+                            </th>
+                            <th style="width: 150px;" class="text-center">
+                                <i class="fas fa-exclamation-circle text-warning me-1"></i>Vắng có phép
+                            </th>
+                            <th style="width: 150px;" class="text-center">
+                                <i class="fas fa-times-circle text-danger me-1"></i>Vắng không phép
+                            </th>
+                            <th style="width: 200px;">Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        {% with attendance=attendance_dict|get_item:student.id %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><span class="badge bg-secondary">{{ student.student_id }}</span></td>
+                            <td><strong>{{ student.name }}</strong></td>
+                            <td class="text-center">
+                                <input type="radio" 
+                                       name="status_{{ student.id }}" 
+                                       value="present"
+                                       class="form-check-input status-radio"
+{#                                       {% if not attendance or attendance.status == 'present' %}checked{% endif %}>#}
+                            </td>
+                            <td class="text-center">
+                                <input type="radio" 
+                                       name="status_{{ student.id }}" 
+                                       value="excused" 
+                                       class="form-check-input status-radio"
+                                       {% if attendance and attendance.status == 'excused' %}checked{% endif %}>
+                            </td>
+                            <td class="text-center">
+                                <input type="radio" 
+                                       name="status_{{ student.id }}" 
+                                       value="absent" 
+                                       class="form-check-input status-radio"
+                                       {% if attendance and attendance.status == 'absent' %}checked{% endif %}>
+                            </td>
+                            <td>
+                                <input type="text" 
+                                       name="note_{{ student.id }}" 
+                                       class="form-control form-control-sm" 
+                                       placeholder="Ghi chú..."
+                                       value="{{ attendance.note|default:'' }}">
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="d-flex justify-content-center mt-4">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-save me-2"></i>Lưu điểm danh
+                </button>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Lớp này chưa có sinh viên nào.
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<script>
+// Function để check tất cả radio button
+function checkAll(status) {
+    const radios = document.querySelectorAll(`input[type="radio"][value="${status}"]`);
+    radios.forEach(radio => {
+        radio.checked = true;
+    });
+}
+
+// Tự động set ngày hôm nay nếu chưa có
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('attendance_date');
+    if (!dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{#admin/schedules#}
+{% extends 'core/base.html' %}
+
+{% block title %}Quản lý Lịch học{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Quản lý Lịch học{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5><i class="fas fa-calendar-alt me-2"></i>Danh sách Lịch học</h5>
+            <div>
+                <a href="{% url 'core:schedule_generate' %}" class="btn btn-success btn-custom me-2">
+                    <i class="fas fa-magic me-2"></i>Tạo lịch tự động
+                </a>
+                <a href="{% url 'core:schedule_create' %}" class="btn btn-primary btn-custom">
+                    <i class="fas fa-plus me-2"></i>Thêm lịch đơn lẻ
+                </a>
+            </div>
+        </div>
+        
+        <!-- Filter & Search -->
+        <form method="GET" class="mb-4">
+            <div class="row g-2 mb-2">
+                <div class="col-md-3">
+                    <select name="class" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả lớp --</option>
+                        {% for cls in classes %}
+                        <option value="{{ cls.id }}" {% if class_filter == cls.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cls.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="teacher" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả giảng viên --</option>
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}" {% if teacher_filter == teacher.id|stringformat:"s" %}selected{% endif %}>
+                            {{ teacher.user.get_full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="date" class="form-control" value="{{ date_filter }}" onchange="this.form.submit()">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Tìm môn học, lớp, phòng..." 
+                           value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                </button>
+                {% if search_query or class_filter or teacher_filter or date_filter %}
+                <a href="{% url 'core:schedule_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                </a>
+                {% endif %}
+            </div>
+        </form>
+        
+        <!-- Table -->
+        {% if schedules %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-info">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 120px;">Ngày</th>
+                        <th style="width: 80px;">Thứ</th>
+                        <th>Môn học</th>
+                        <th>Lớp</th>
+                        <th>Giảng viên</th>
+                        <th style="width: 150px;">Thời gian</th>
+                        <th style="width: 80px;">Phòng</th>
+                        <th style="width: 150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ schedule.date|date:"d/m/Y" }}</td>
+                        <td>{{ schedule.get_day_of_week_display }}</td>
+                        <td><strong>{{ schedule.subject.name }}</strong></td>
+                        <td>{{ schedule.class_assigned.name }}</td>
+                        <td>{{ schedule.teacher.user.get_full_name }}</td>
+                        <td>{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</td>
+                        <td>{{ schedule.room }}</td>
+                        <td>
+                            <a href="{% url 'core:schedule_update' schedule.pk %}" 
+                               class="btn btn-sm btn-outline-primary me-1" 
+                               title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmDelete('{% url 'core:schedule_delete' schedule.pk %}')"
+                                    title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            {% if search_query or class_filter or teacher_filter or date_filter %}
+                Không tìm thấy lịch học nào phù hợp.
+            {% else %}
+                Chưa có lịch học nào. Hãy tạo lịch mới!
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmDelete(url) {
+    if (confirm('Bạn có chắc chắn muốn xóa lịch học này?\n\nLưu ý: Không thể xóa nếu đã có điểm danh.')) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

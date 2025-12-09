@@ -1,0 +1,131 @@
+{#admin/programs#}
+{% extends 'core/base.html' %}
+
+{% block title %}Quản lý Chương trình đào tạo{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Quản lý Chương trình đào tạo{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5><i class="fas fa-graduation-cap me-2"></i>Danh sách Chương trình đào tạo</h5>
+            <a href="{% url 'core:program_create' %}" class="btn btn-primary btn-custom">
+                <i class="fas fa-plus me-2"></i>Thêm chương trình mới
+            </a>
+        </div>
+        
+        <!-- Filter & Search -->
+        <form method="GET" class="mb-4">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <select name="department" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả khoa --</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if department_filter == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Tìm kiếm theo tên hoặc mã chương trình..." 
+                           value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-primary w-100" type="submit">
+                        <i class="fas fa-search me-1"></i>Tìm
+                    </button>
+                </div>
+            </div>
+            {% if search_query or department_filter %}
+            <div class="mt-2">
+                <a href="{% url 'core:program_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                </a>
+            </div>
+            {% endif %}
+        </form>
+        
+        <!-- Table -->
+        {% if programs %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 150px;">Mã chương trình</th>
+                        <th>Tên chương trình</th>
+                        <th>Khoa</th>
+                        <th style="width: 100px;">Số môn</th>
+                        <th style="width: 100px;">Tổng TC</th>
+                        <th style="width: 100px;">Số lớp</th>
+                        <th style="width: 160px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for program in programs %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-primary">{{ program.code }}</span></td>
+                        <td><strong>{{ program.name }}</strong></td>
+                        <td>{{ program.department.name }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-info">{{ program.program_subjects.count }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success">{{ program.get_total_credits }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary">{{ program.classes.count }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'core:program_detail' program.pk %}" 
+                               class="btn btn-sm btn-outline-info me-1" 
+                               title="Chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'core:program_update' program.pk %}" 
+                               class="btn btn-sm btn-outline-primary me-1" 
+                               title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmDelete('{{ program.name }}', '{% url 'core:program_delete' program.pk %}')"
+                                    title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            {% if search_query or department_filter %}
+                Không tìm thấy chương trình nào phù hợp.
+            {% else %}
+                Chưa có chương trình đào tạo nào. Hãy thêm chương trình mới!
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmDelete(name, url) {
+    if (confirm(`Bạn có chắc chắn muốn xóa chương trình "${name}"?\n\nLưu ý: Không thể xóa nếu có lớp đang sử dụng.`)) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

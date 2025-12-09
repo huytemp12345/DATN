@@ -1,0 +1,29 @@
+{% load static %}
+
+<div class="text-center mb-4">
+    <i class="fas fa-graduation-cap fa-3x mb-2"></i>
+    <h5>EduManager</h5>
+    <small>{{ user.get_role_display }}</small>
+</div>
+
+<nav class="nav flex-column">
+    <a href="{% url 'core:dashboard' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+    </a>
+
+    <a href="{% url 'core:student_schedule' %}"
+       class="nav-link {% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-calendar-alt me-2"></i>Thời khóa biểu
+    </a>
+
+    <a href="{% url 'core:student_grades' %}"
+       class="nav-link {% if 'grades' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-star me-2"></i>Bảng điểm
+    </a>
+
+    <a href="{% url 'core:student_attendance' %}"
+       class="nav-link {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-clipboard-list me-2"></i>Điểm danh
+    </a>
+</nav>

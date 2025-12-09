@@ -1,0 +1,157 @@
+{#admin/students#}
+{% extends 'core/base.html' %}
+{% load static %}
+{% block extra_css %}
+<link href="{% static 'css/components/table.css' %}" rel="stylesheet">
+{% endblock %}
+{% block title %}Xem trước Import{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Xem trước dữ liệu Import{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Thống kê -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card border-primary">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">{{ total_rows }}</h3>
+                        <small>Tổng số dòng</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <h3 class="text-success">{{ valid_rows }}</h3>
+                        <small>Hợp lệ</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <h3 class="text-warning">{{ warning_rows }}</h3>
+                        <small>Cảnh báo</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-danger">
+                    <div class="card-body text-center">
+                        <h3 class="text-danger">{{ error_rows }}</h3>
+                        <small>Lỗi</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cảnh báo nếu có lỗi -->
+        {% if has_errors %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Không thể import!</strong> Vui lòng sửa các lỗi trong file và thử lại.
+        </div>
+        {% endif %}
+
+        <!-- Bảng preview -->
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width: 50px;">Dòng</th>
+                        <th style="width: 100px;">Mã SV</th>
+                        <th>Họ và Tên</th>
+                        <th style="width: 80px;">Giới tính</th>
+                        <th>Email</th>
+                        <th>Điện thoại</th>
+                        <th>Ngày sinh</th>
+                        <th>Lớp</th>
+                        <th style="width: 300px;">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview_data %}
+                    <tr class="{% if row.errors %}table-danger{% elif row.warnings %}table-warning{% endif %}">
+                        <td>{{ row.row_num }}</td>
+                        <td><span class="badge bg-secondary">{{ row.student_id }}</span></td>
+                        <td>{{ row.last_name }} {{ row.first_name }}</td>
+                        <td class="text-center">
+                            {% if row.gender == 'Nam' %}
+                                <span class="badge bg-primary">Nam</span>
+                            {% elif row.gender == 'Nữ' %}
+                                <span class="badge bg-danger">Nữ</span>
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.email }}</td>
+                        <td>{{ row.phone|default:"--" }}</td>
+                        <td>{{ row.date_of_birth|date:"m/d/Y"|default:"--" }}</td>
+                        <td>{{ row.class_name }}</td>
+                        <td>
+                            {% if row.errors %}
+                                {% for error in row.errors %}
+                                <div class="text-danger small">
+                                    <i class="fas fa-times-circle me-1"></i>{{ error }}
+                                </div>
+                                {% endfor %}
+                            {% elif row.warnings %}
+                                {% for warning in row.warnings %}
+                                <div class="text-warning small">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>{{ warning }}
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-success">
+                                    <i class="fas fa-check-circle me-1"></i>OK
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'core:student_import' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Quay lại
+            </a>
+
+            {% if not has_errors %}
+            <form method="POST" action="{% url 'core:student_import_confirm' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success" onclick="return confirm('Xác nhận import {{ valid_rows }} sinh viên?')">
+                    <i class="fas fa-check me-2"></i>Xác nhận Import
+                </button>
+            </form>
+            {% else %}
+            <button class="btn btn-success" disabled>
+                <i class="fas fa-ban me-2"></i>Không thể Import (Có lỗi)
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Chú thích -->
+        <div class="mt-4">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                <strong>Lưu ý:</strong>
+                <ul class="mb-0">
+                    <li>Các dòng có lỗi (màu đỏ) sẽ KHÔNG được import</li>
+                    <li>Các dòng cảnh báo (màu vàng) sẽ bị bỏ qua do trùng lặp</li>
+                    <li>Username và Password của sinh viên mới sẽ mặc định là Mã SV</li>
+                    <li>Giới tính phải là "Nam" hoặc "Nữ"</li>
+                </ul>
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

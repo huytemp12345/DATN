@@ -1,0 +1,166 @@
+{#admin/courses#}
+{% extends 'core/base.html' %}
+
+{% block title %}Quản lý Lớp học{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Quản lý Lớp học{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5><i class="fas fa-calendar-alt me-2"></i>Danh sách Lớp học</h5>
+{#            <a href="{% url 'core:course_create' %}" class="btn btn-dark btn-custom">#}
+{#                <i class="fas fa-plus me-2"></i>Thêm lớp học mới#}
+{#            </a>#}
+        </div>
+
+        <!-- Filter & Search -->
+        <form method="GET" class="mb-4">
+            <div class="row g-2 mb-2">
+                <div class="col-md-3">
+<!--                    <select name="semester" class="form-select" onchange="this.form.submit()">-->
+<!--                        <option value="">&#45;&#45; Tất cả học kỳ &#45;&#45;</option>-->
+<!--                        {% for semester in semesters %}-->
+<!--                        <option value="{{ semester }}" {% if semester_filter == semester %}selected{% endif %}>-->
+<!--                            {{ semester }}-->
+<!--                        </option>-->
+<!--                        {% endfor %}-->
+<!--                    </select>-->
+
+<!--                    <div class="form-check mt-2">-->
+<!--                        <input class="form-check-input" type="checkbox" name="unassigned" value="true"-->
+<!--                               id="unassignedFilter" {% if unassigned_filter == 'true' %}checked{% endif %}-->
+<!--                               onchange="this.form.submit()">-->
+<!--                        <label class="form-check-label" for="unassignedFilter">-->
+<!--                            <i class="fas text-warning me-1"></i>-->
+<!--                            Chỉ hiển thị lớp chưa phân công-->
+<!--                        </label>-->
+<!--                    </div>-->
+                    <select name="unassigned" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả lớp học --</option>
+                        <option value="true" {% if unassigned_filter == 'true' %}selected{% endif %}>
+                            Các lớp chưa phân công
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="teacher" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả giảng viên --</option>
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}" {% if teacher_filter == teacher.id|stringformat:"s" %}selected{% endif %}>
+                            {{ teacher.user.get_full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="class" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả lớp --</option>
+                        {% for cls in classes %}
+                        <option value="{{ cls.id }}" {% if class_filter == cls.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cls.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Tìm môn học, giảng viên..."
+                           value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                </button>
+                {% if search_query or semester_filter or teacher_filter or class_filter %}
+                <a href="{% url 'core:course_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                </a>
+                {% endif %}
+            </div>
+        </form>
+
+        <!-- Table -->
+        {% if courses %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 180px;">Môn học</th>
+                        <th style="width: 140px">Giảng viên</th>
+                        <th style="width: 120px;">Lớp</th>
+                        <th>Học kỳ</th>
+                        <th style="width: 180px">Lịch học</th>
+                        <th>Phòng</th>
+                        <th style="width: 80px;">Số SV</th>
+                        <th style="width: 160px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ course.subject.name }}</strong><br>
+                            <small class="text-muted">{{ course.subject.code }} ({{ course.subject.credits }} TC)</small>
+                        </td>
+                        <td>{{ course.teacher.name }}</td>
+                        <td>{{ course.class_assigned.name }}</td>
+                        <td><span class="badge bg-dark">{{ course.semester }}</span></td>
+                        <td>{{ course.schedule }}</td>
+                        <td>{{ course.room|default:"--" }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-info">{{ course.class_assigned.students.count }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'core:course_detail' course.pk %}"
+                               class="btn btn-sm btn-outline-info me-1"
+                               title="Chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'core:course_update' course.pk %}"
+                               class="btn btn-sm btn-outline-primary me-1"
+                               title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="confirmDelete('{{ course.subject.name }}', '{{ course.class_assigned.name }}', '{% url 'core:course_delete' course.pk %}')"
+                                    title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            {% if search_query or semester_filter or teacher_filter or class_filter %}
+                Không tìm thấy lớp học nào phù hợp.
+            {% else %}
+                Chưa có lớp học nào. Hãy thêm lớp học mới!
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmDelete(subject, className, url) {
+    if (confirm(`Bạn có chắc chắn muốn xóa lớp học "${subject} - ${className}"?\n\nLưu ý: Không thể xóa nếu đã có điểm.`)) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

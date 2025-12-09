@@ -1,0 +1,166 @@
+{#admin/programs#}
+{% extends 'core/base.html' %}
+
+{% block title %}Chi tiết Chương trình{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Chi tiết Chương trình đào tạo{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Thông tin chương trình -->
+    <div class="table-container mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-info-circle me-2"></i>Thông tin chương trình</h5>
+            <div>
+                <a href="{% url 'core:program_add_subject' program.pk %}" class="btn btn-success btn-sm me-2">
+                    <i class="fas fa-plus me-1"></i>Thêm môn học
+                </a>
+                <a href="{% url 'core:program_update' program.pk %}" class="btn btn-primary btn-sm me-2">
+                    <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                </a>
+                <a href="{% url 'core:program_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Tên chương trình:</th>
+                        <td><strong>{{ program.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Mã chương trình:</th>
+                        <td><span class="badge bg-primary">{{ program.code }}</span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Khoa:</th>
+                        <td>{{ program.department.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tổng số tín chỉ:</th>
+                        <td><span class="badge bg-success">{{ total_credits }} TC</span></td>
+                    </tr>
+                    <tr>
+                        <th>Số lớp đang sử dụng:</th>
+                        <td><span class="badge bg-info">{{ program.classes.count }}</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        {% if program.description %}
+        <div class="mt-3">
+            <strong>Mô tả:</strong>
+            <p class="text-muted">{{ program.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Danh sách môn học theo kỳ -->
+    <div class="table-container">
+        <h5 class="mb-4">
+            <i class="fas fa-book me-2"></i>Danh sách môn học theo học kỳ
+            <small class="text-muted">({{ program.program_subjects.count }} môn)</small>
+        </h5>
+        
+        {% if subjects_by_semester %}
+        <div class="row">
+            {% for semester, subjects in subjects_by_semester.items %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <strong><i class="fas fa-calendar me-2"></i>Kỳ {{ semester }}</strong>
+                        <span class="badge bg-light text-dark float-end">
+                            {{ subjects|length }} môn
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% for ps in subjects %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ ps.subject.name }}</strong><br>
+                                    <small class="text-muted">
+                                        {{ ps.subject.code }} - {{ ps.subject.credits }} TC
+                                    </small>
+                                </div>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        onclick="confirmRemove('{{ ps.subject.name }}', {{ semester }}, '{% url 'core:program_remove_subject' program.pk ps.pk %}')"
+                                        title="Xóa môn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small>
+                            Tổng: 
+                            <strong>
+                                {% widthratio subjects|length 1 1 %} môn - 
+                                {% for ps in subjects %}
+                                    {% if forloop.first %}{% widthratio ps.subject.credits 1 1 as total %}{% endif %}
+                                    {% if not forloop.first %}{% widthratio total|add:ps.subject.credits 1 1 as total %}{% endif %}
+                                {% endfor %}
+                                {% for ps in subjects %}{{ ps.subject.credits }}{% if not forloop.last %} + {% endif %}{% endfor %} TC
+                            </strong>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Thống kê tổng -->
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-chart-bar me-2"></i>Thống kê:</h6>
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Tổng số môn học:</strong> {{ program.program_subjects.count }} môn
+                </div>
+                <div class="col-md-3">
+                    <strong>Tổng số tín chỉ:</strong> {{ total_credits }} TC
+                </div>
+                <div class="col-md-3">
+                    <strong>Số học kỳ có môn:</strong> {{ subjects_by_semester|length }}/8 kỳ
+                </div>
+                <div class="col-md-3">
+                    <strong>Trung bình/kỳ:</strong> 
+                    {% if subjects_by_semester %}
+                        {% widthratio program.program_subjects.count subjects_by_semester|length 1 %} môn
+                    {% else %}
+                        0 môn
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Chương trình này chưa có môn học nào. 
+            <a href="{% url 'core:program_add_subject' program.pk %}" class="alert-link">Thêm môn học ngay</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmRemove(subjectName, semester, url) {
+    if (confirm(`Bạn có chắc chắn muốn xóa môn "${subjectName}" khỏi Kỳ ${semester}?`)) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

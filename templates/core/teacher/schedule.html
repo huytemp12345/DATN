@@ -1,0 +1,147 @@
+{#teacher#}
+{% extends 'core/base.html' %}
+
+{% block title %}Thời khóa biểu giảng dạy{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Thời khóa biểu giảng dạy{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+<!--    &lt;!&ndash; Thống kê &ndash;&gt;-->
+<!--    <div class="row g-3 mb-4">-->
+<!--        <div class="col-md-4">-->
+<!--            <div class="stats-card text-center">-->
+<!--                <i class="fas fa-chalkboard fa-2x text-primary mb-2"></i>-->
+<!--                <div class="stats-number text-primary">{{ total_courses }}</div>-->
+<!--                <div class="text-muted">Tổng số lớp</div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="col-md-4">-->
+<!--            <div class="stats-card text-center">-->
+<!--                <i class="fas fa-clock fa-2x text-success mb-2"></i>-->
+<!--                <div class="stats-number text-success">{{ total_hours }}</div>-->
+<!--                <div class="text-muted">Tổng số tiết/tuần</div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="col-md-4">-->
+<!--            <div class="stats-card text-center">-->
+<!--                <i class="fas fa-building fa-2x text-warning mb-2"></i>-->
+<!--                <div class="stats-number text-warning">{{ teacher.department.name|default:"N/A" }}</div>-->
+<!--                <div class="text-muted">Khoa</div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <div class="table-container">
+        <h5 class="mb-4">
+            <i class="fas fa-calendar-alt me-2"></i>Thời khóa biểu giảng dạy - GV: {{ teacher.user.get_full_name }}
+        </h5>
+        
+        {% if courses %}
+        <!-- Danh sách lớp học -->
+        <div class="table-responsive mb-4">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 120px;">Mã môn</th>
+                        <th>Tên môn học</th>
+                        <th style="width: 80px;">Tín chỉ</th>
+                        <th>Lớp</th>
+                        <th style="width: 100px;">Học kỳ</th>
+                        <th style="width: 200px;">Lịch giảng dạy</th>
+                        <th style="width: 100px;">Phòng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-primary">{{ course.subject.code }}</span></td>
+                        <td><strong>{{ course.subject.name }}</strong></td>
+                        <td class="text-center">{{ course.subject.credits }}</td>
+                        <td>{{ course.class_assigned.name }}</td>
+                        <td><span class="badge bg-dark">{{ course.semester }}</span></td>
+                        <td><strong>{{ course.schedule }}</strong></td>
+                        <td class="text-center">{{ course.room|default:"TBA" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Lịch theo thứ -->
+        <h6><i class="fas fa-calendar-week me-2"></i>Lịch giảng dạy theo thứ</h6>
+        <div class="row g-3 mt-2">
+            {% for day_schedule in schedule_by_day %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+{#                    <div class="card-header #}
+{#                        {% if day_schedule.has_courses %}bg-primary{% else %}bg-secondary{% endif %} #}
+{#                        text-white">#}
+{#                        <strong><i class="fas fa-calendar-day me-2"></i>{{ day_schedule.day }}</strong>#}
+{#                    </div>#}
+                    <div class="card-header
+                        {% if day_schedule.day == current_day %}bg-primary shadow-lg{% elif day_schedule.has_courses %}bg-primary{% else %}bg-secondary{% endif %}
+                        text-white">
+                        <strong><i class="fas fa-calendar-day me-2"></i>{{ day_schedule.day }}</strong>
+                        {% if day_schedule.day == current_day %}
+                            <span class="badge bg-light text-dark ms-2">HÔM NAY</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        {% if day_schedule.has_courses %}
+                            {% for course in day_schedule.courses %}
+                            <div class="alert alert-info mb-2">
+                                <strong>{{ course.subject.name }}</strong><br>
+                                <small>
+                                    <i class="fas fa-users me-1"></i>Lớp: {{ course.class_assigned.name }}<br>
+                                    <i class="fas fa-clock me-1"></i>{{ course.schedule }}<br>
+                                    <i class="fas fa-door-open me-1"></i>Phòng: {{ course.room|default:"TBA" }}<br>
+                                    <i class="fas fa-graduation-cap me-1"></i>{{ course.subject.credits }} tín chỉ
+                                </small>
+                                <div class="mt-2">
+                                    <a href="{% url 'core:teacher_course_detail' course.pk %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i>Chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0 text-center py-3">
+                                <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
+                                Không có lịch giảng dạy
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Ghi chú -->
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle me-2"></i>Ghi chú:</h6>
+            <ul class="mb-0">
+                <li>Thời khóa biểu có thể thay đổi trong trường hợp đặc biệt</li>
+                <li>Vui lòng liên hệ phòng Đào tạo nếu có xung đột lịch giảng dạy</li>
+                <li>Mỗi tiết học kéo dài 50 phút, nghỉ giữa tiết 10 phút</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Bạn chưa được phân công giảng dạy lớp nào trong học kỳ này.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

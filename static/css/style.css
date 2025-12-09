@@ -1,0 +1,114 @@
+
+body {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100%;
+}
+
+html, body {
+    height: 100%;
+}
+
+.login-container {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.dashboard-container {
+    min-height: 100%;
+    background: #f8f9fa;
+}
+
+.sidebar {
+    background: #2c3e50;
+    min-height: 100%;
+    padding: 0;
+}
+
+.sidebar .nav-link {
+    color: #ecf0f1;
+    padding: 15px 20px;
+    border-bottom: 1px solid #34495e;
+    transition: all 0.3s;
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    background: #3498db;
+    color: white;
+}
+
+.main-content {
+    padding: 20px;
+}
+
+.stats-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.stats-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #3498db;
+}
+
+.table-container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.btn-custom {
+    border-radius: 25px;
+    padding: 10px 25px;
+}
+
+.header-bar {
+    background: white;
+    padding: 15px 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 0;
+}
+
+.modal-header {
+    background: #3498db;
+    color: white;
+}
+
+.grade-input {
+    width: 80px;
+}
+
+.attendance-checkbox {
+    transform: scale(1.2);
+}
+
+.schedule-card {
+    border-left: 4px solid #3498db;
+    margin-bottom: 15px;
+}
+
+.grade-card {
+    border-left: 4px solid #27ae60;
+}
+
+.hidden {
+    display: none !important;
+}

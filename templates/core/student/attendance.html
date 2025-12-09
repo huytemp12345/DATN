@@ -1,0 +1,168 @@
+{#student#}
+{% extends 'core/base.html' %}
+
+{% block title %}Lịch sử điểm danh{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_student.html' %}
+{% endblock %}
+
+{% block page_title %}Lịch sử điểm danh{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Thống kê điểm danh -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-clipboard-list fa-2x text-primary mb-2"></i>
+                <div class="stats-number text-primary">{{ total }}</div>
+                <div class="text-muted">Tổng số buổi</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <div class="stats-number text-success">{{ present }}</div>
+                <div class="text-muted">Có mặt</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-exclamation-circle fa-2x text-warning mb-2"></i>
+                <div class="stats-number text-warning">{{ excused }}</div>
+                <div class="text-muted">Vắng có phép</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                <div class="stats-number text-danger">{{ absent }}</div>
+                <div class="text-muted">Vắng không phép</div>
+            </div>
+        </div>
+    </div>
+
+<!--    &lt;!&ndash; Tỷ lệ điểm danh &ndash;&gt;-->
+<!--    <div class="row g-3 mb-4">-->
+<!--        <div class="col-md-12">-->
+<!--            <div class="table-container">-->
+<!--                <h6><i class="fas fa-chart-bar me-2"></i>Tỷ lệ điểm danh</h6>-->
+<!--                <div class="progress mt-3" style="height: 30px;">-->
+<!--                    <div class="progress-bar-->
+<!--                        {% if attendance_rate >= 90 %}bg-success-->
+<!--                        {% elif attendance_rate >= 75 %}bg-primary-->
+<!--                        {% elif attendance_rate >= 60 %}bg-warning-->
+<!--                        {% else %}bg-danger{% endif %}"-->
+<!--                        role="progressbar"-->
+<!--                        style="width: {{ attendance_rate }}%;"-->
+<!--                        aria-valuenow="{{ attendance_rate }}"-->
+<!--                        aria-valuemin="0"-->
+<!--                        aria-valuemax="100">-->
+<!--                        <strong>{{ attendance_rate }}%</strong>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--{#                <div class="alert alert-info">#}-->
+<!--{#                    <small>#}-->
+<!--{#                        <strong>Debug:</strong>#}-->
+<!--{#                        Tổng: {{ total }} |#}-->
+<!--{#                        Có mặt: {{ present }} |#}-->
+<!--{#                        Tỷ lệ: {{ attendance_rate }}%#}-->
+<!--{#                    </small>#}-->
+<!--{#                </div>#}-->
+<!--                <div class="mt-2">-->
+<!--                    {% if attendance_rate >= 90 %}-->
+<!--                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Xuất sắc</span>-->
+<!--                    {% elif attendance_rate >= 75 %}-->
+<!--                        <span class="badge bg-primary"><i class="fas fa-thumbs-up me-1"></i>Tốt</span>-->
+<!--                    {% elif attendance_rate >= 60 %}-->
+<!--                        <span class="badge bg-warning"><i class="fas fa-exclamation me-1"></i>Cần cải thiện</span>-->
+<!--                    {% else %}-->
+<!--                        <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Cần chú ý</span>-->
+<!--                    {% endif %}-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- Lịch sử chi tiết -->
+    <div class="table-container">
+        <h5 class="mb-4">
+            <i class="fas fa-history me-2"></i>Lịch sử điểm danh chi tiết
+        </h5>
+
+        {% if attendances %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-info">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 150px;">Ngày</th>
+                        <th>Môn học</th>
+                        <th style="width: 150px;">Trạng thái</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendances %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ att.date|date:"d/m/Y" }}</td>
+                        <td><strong>{{ att.course.subject.name }}</strong></td>
+                        <td class="text-center">
+                            {% if att.status == 'present' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>Có mặt
+                                </span>
+                            {% elif att.status == 'excused' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-exclamation-circle me-1"></i>Vắng có phép
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>Vắng không phép
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if att.note %}
+                                {{ att.note }}
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cảnh báo -->
+        {% if absent >= 3 %}
+        <div class="alert alert-danger mt-4">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo:</strong> Bạn đã vắng không phép {{ absent }} buổi. Vui lòng chú ý tỷ lệ điểm danh để đảm bảo đủ điều kiện dự thi!
+        </div>
+        {% endif %}
+
+        <!-- Lưu ý -->
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle me-2"></i>Lưu ý:</h6>
+            <ul class="mb-0">
+                <li>Sinh viên cần đảm bảo tỷ lệ điểm danh tối thiểu <strong>80%</strong> để được dự thi</li>
+                <li>Vắng có phép cần có đơn xin phép hợp lệ</li>
+                <li>Vắng không phép quá 20% sẽ không được dự thi môn học đó</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Chưa có lịch sử điểm danh.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard Sinh viên{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_student.html' %}
+{% endblock %}
+
+{% block page_title %}Dashboard Sinh viên{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- THÔNG BÁO TỐT NGHIỆP -->
+    {% if student.class_assigned and student.class_assigned.is_completed %}
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <h5 class="alert-heading">
+            <i class="fas fa-graduation-cap me-2"></i>
+            Chúc mừng! Bạn đã tốt nghiệp
+        </h5>
+        <hr>
+        <p class="mb-1">
+            <strong>{{ user.get_full_name }}</strong> - Mã SV: <strong>{{ student.student_id }}</strong>
+        </p>
+        <p class="mb-1">
+            Lớp: <strong>{{ student.class_assigned.name }}</strong> -
+            Khoa: <strong>{{ student.class_assigned.department.name }}</strong>
+        </p>
+        {% if student.class_assigned.program %}
+        <p class="mb-0">
+            Chương trình: <strong>{{ student.class_assigned.program.name }}</strong>
+        </p>
+        {% endif %}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stats-card text-center">
+                <i class="fas fa-book fa-2x text-primary mb-2"></i>
+                <div class="stats-number text-primary">{{ total_subjects }}</div>
+                <div class="text-muted">Môn học</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stats-card text-center">
+                <i class="fas fa-graduation-cap fa-2x text-success mb-2"></i>
+                <div class="stats-number text-success">{{ gpa_4 }}</div>
+                <div class="text-muted">Điểm GPA</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stats-card text-center">
+                {% if student.class_assigned and student.class_assigned.is_completed %}
+                    <i class="fas fa-graduation-cap fa-2x text-dark mb-2"></i>
+                    <div class="stats-number text-dark">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="text-muted">Đã tốt nghiệp</div>
+                {% else %}
+                    <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                    <div class="stats-number text-warning">
+                        {% if student.class_assigned %}
+                            {{ student.class_assigned.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">Lớp</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+{#    <!-- Quick Actions -->#}
+{#    <div class="row g-3 mb-4">#}
+{#        <div class="col-md-4">#}
+{#            <a href="{% url 'core:student_schedule' %}" class="btn btn-outline-primary w-100 btn-custom py-3">#}
+{#                <i class="fas fa-calendar-alt fa-2x mb-2 d-block"></i>#}
+{#                <strong>Xem thời khóa biểu</strong>#}
+{#            </a>#}
+{#        </div>#}
+{#        <div class="col-md-4">#}
+{#            <a href="{% url 'core:student_grades' %}" class="btn btn-outline-success w-100 btn-custom py-3">#}
+{#                <i class="fas fa-star fa-2x mb-2 d-block"></i>#}
+{#                <strong>Xem bảng điểm</strong>#}
+{#            </a>#}
+{#        </div>#}
+{#        <div class="col-md-4">#}
+{#            <a href="{% url 'core:student_attendance' %}" class="btn btn-outline-info w-100 btn-custom py-3">#}
+{#                <i class="fas fa-clipboard-list fa-2x mb-2 d-block"></i>#}
+{#                <strong>Xem điểm danh</strong>#}
+{#            </a>#}
+{#        </div>#}
+    </div>
+
+    <!-- Thông tin cá nhân -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-container">
+                <h5><i class="fas fa-user me-2"></i>Thông tin cá nhân</h5>
+                <table class="table table-borderless mt-3">
+                    <tr>
+                        <th style="width: 200px;">Mã sinh viên:</th>
+                        <td><strong>{{ student.student_id|default:"N/A" }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Họ và tên:</th>
+                        <td>{{ student.name|default:user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Giới tính:</th>
+                        <td>
+                            {% if student.user.gender == 'male' %}
+                                Nam
+                            {% elif student.user.gender == 'female' %}
+                                Nữ
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ user.email|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Điện thoại:</th>
+                        <td>{{ user.phone|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Lớp:</th>
+                        <td>
+                            {% if student.class_assigned %}
+                                {{ student.class_assigned.name }}
+                                {% if student.class_assigned.is_completed %}
+                                    <span class="badge bg-dark ms-2">
+                                        <i class="fas fa-graduation-cap"></i> Đã hoàn thành
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                Chưa phân lớp
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

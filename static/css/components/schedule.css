@@ -1,0 +1,105 @@
+/* Day Card */
+.day-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Day Header */
+.day-header {
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    color: white;
+}
+
+.day-header-active {
+    background-color: #0d6efd;
+}
+
+.day-header-today {
+    background-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.3);
+}
+
+.day-header-empty {
+    background-color: #6c757d;
+}
+
+/* Day Body */
+.day-body {
+    padding: 16px;
+    flex-grow: 1;
+}
+
+/* Course Item */
+.course-item {
+    background-color: #d1ecf1;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.course-item:last-child {
+    margin-bottom: 0;
+}
+
+.course-name {
+    color: black;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+}
+
+.course-info {
+    font-size: 0.85rem;
+    color: black;
+    margin-bottom: 4px;
+}
+
+.course-info:last-child {
+    margin-bottom: 0;
+}
+
+.course-info i {
+    width: 16px;
+    opacity: 0.7;
+}
+
+/* No Course */
+.no-course {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.no-course i {
+    color: #6c757d;
+    opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .col-lg-4 {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .day-header {
+        font-size: 0.9rem;
+        padding: 10px 12px;
+    }
+
+    .course-name {
+        font-size: 0.9rem;
+    }
+
+    .course-info {
+        font-size: 0.8rem;
+    }
+}

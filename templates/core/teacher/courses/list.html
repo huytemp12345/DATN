@@ -1,0 +1,66 @@
+{#teacher/courses#}
+{% extends 'core/base.html' %}
+
+{% block title %}Lớp giảng dạy{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Lớp giảng dạy{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <h5 class="mb-4"><i class="fas fa-chalkboard me-2"></i>Danh sách lớp học đang giảng dạy</h5>
+        
+        {% if courses %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th>Môn học</th>
+                        <th>Lớp</th>
+                        <th>Học kỳ</th>
+                        <th>Lịch học</th>
+                        <th>Phòng</th>
+                        <th>Số SV</th>
+                        <th style="width: 150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ course.subject.name }}</strong><br>
+                            <small class="text-muted">{{ course.subject.code }} ({{ course.subject.credits }} TC)</small>
+                        </td>
+                        <td>{{ course.class_assigned.name }}</td>
+                        <td><span class="badge bg-primary">{{ course.semester }}</span></td>
+                        <td>{{ course.schedule }}</td>
+                        <td>{{ course.room|default:"--" }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-info">{{ course.class_assigned.students.count }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'core:teacher_course_detail' course.pk %}" 
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="fas fa-eye me-1"></i>Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Bạn chưa được phân công giảng dạy lớp nào.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

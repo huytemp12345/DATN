@@ -1,0 +1,208 @@
+{#teacher/attendance#}
+{#{% extends 'core/base.html' %}#}
+{##}
+{#{% block title %}Điểm danh{% endblock %}#}
+{##}
+{#{% block sidebar %}#}
+{#{% include 'core/partials/sidebar_teacher.html' %}#}
+{#{% endblock %}#}
+{##}
+{#{% block page_title %}Điểm danh sinh viên{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#<div class="container-fluid">#}
+{#    <div class="table-container">#}
+{#        <h5 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Chọn lớp học để điểm danh</h5>#}
+{##}
+{#        {% if courses %}#}
+{#        <div class="row g-3">#}
+{#            {% for course in courses %}#}
+{#            <div class="col-md-6">#}
+{#                <div class="card">#}
+{#                    <div class="card-body">#}
+{#                        <h6 class="card-title">{{ course.subject.name }}</h6>#}
+{#                        <p class="card-text">#}
+{#                            <i class="fas fa-users me-2"></i>Lớp: {{ course.class_assigned.name }}<br>#}
+{#                            <i class="fas fa-calendar me-2"></i>Học kỳ: {{ course.semester }}<br>#}
+{#                            <i class="fas fa-clock me-2"></i>{{ course.schedule }}#}
+{#                        </p>#}
+{#                        <a href="{% url 'core:teacher_attendance_form' course.pk %}"#}
+{#                           class="btn btn-success btn-sm">#}
+{#                            <i class="fas fa-clipboard-list me-1"></i>Điểm danh#}
+{#                        </a>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% else %}#}
+{#        <div class="alert alert-info">#}
+{#            <i class="fas fa-info-circle me-2"></i>#}
+{#            Bạn chưa được phân công giảng dạy lớp nào.#}
+{#        </div>#}
+{#        {% endif %}#}
+{#    </div>#}
+{#    {% for item in courses_with_status %}#}
+{#<div class="card">#}
+{#    <div class="card-body">#}
+{#        <h6 class="card-title">#}
+{#            {{ item.course.subject.name }}#}
+{#            {% if item.is_finalized %}#}
+{#                <span class="badge bg-success">Đã kết thúc</span>#}
+{#            {% endif %}#}
+{#        </h6>#}
+{#        <p class="card-text">#}
+{#            <i class="fas fa-users me-2"></i>Lớp: {{ item.course.class_assigned.name }}<br>#}
+{#            <i class="fas fa-calendar me-2"></i>Học kỳ: {{ item.course.semester }}#}
+{#        </p>#}
+{##}
+{#        {% if item.is_finalized %}#}
+{#            <a href="{% url 'core:teacher_attendance_summary' item.course.pk %}"#}
+{#               class="btn btn-info btn-sm">#}
+{#                <i class="fas fa-eye me-1"></i>Xem tổng quan#}
+{#            </a>#}
+{#        {% else %}#}
+{#            <a href="{% url 'core:teacher_attendance_form' item.course.pk %}"#}
+{#               class="btn btn-success btn-sm">#}
+{#                <i class="fas fa-clipboard-list me-1"></i>Điểm danh#}
+{#            </a>#}
+{#            <a href="{% url 'core:teacher_attendance_summary' item.course.pk %}"#}
+{#               class="btn btn-outline-info btn-sm">#}
+{#                <i class="fas fa-chart-bar me-1"></i>Tổng quan#}
+{#            </a>#}
+{#        {% endif %}#}
+{#    </div>#}
+{#</div>#}
+{#{% endfor %}#}
+{#</div>#}
+{#{% endblock %}#}
+
+{# teacher/attendance/list.html #}
+{% extends 'core/base.html' %}
+
+{% block title %}Điểm danh{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Điểm danh sinh viên{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <h5 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Chọn lớp học để điểm danh</h5>
+
+        {% if courses_with_status %}
+        <div class="row g-3">
+            {% for item in courses_with_status %}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            {{ item.course.subject.name }}
+                            {% if item.is_finalized %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-lock"></i> Đã kết thúc
+                                </span>
+                            {% endif %}
+                        </h6>
+                        <p class="card-text">
+                            <i class="fas fa-users me-2"></i>Lớp: {{ item.course.class_assigned.name }}<br>
+                            <i class="fas fa-calendar me-2"></i>Học kỳ: {{ item.course.semester }}<br>
+                            <i class="fas fa-clock me-2"></i>{{ item.course.schedule }}
+                        </p>
+
+                        {% if item.is_finalized %}
+                            <a href="{% url 'core:teacher_attendance_summary' item.course.pk %}"
+                               class="btn btn-info btn-sm">
+                                <i class="fas fa-eye me-1"></i>Xem tổng quan
+                            </a>
+                        {% else %}
+                            <a href="{% url 'core:teacher_attendance_form' item.course.pk %}"
+                               class="btn btn-success btn-sm me-2">
+                                <i class="fas fa-clipboard-list me-1"></i>Điểm danh
+                            </a>
+                            <a href="{% url 'core:teacher_attendance_summary' item.course.pk %}"
+                               class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-chart-bar me-1"></i>Tổng quan
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Bạn chưa được phân công giảng dạy lớp nào.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{#teacher/attendance/list.html#}
+{#{% extends 'core/base.html' %}#}
+{##}
+{#{% block title %}Điểm danh{% endblock %}#}
+{##}
+{#{% block sidebar %}#}
+{#{% include 'core/partials/sidebar_teacher.html' %}#}
+{#{% endblock %}#}
+{##}
+{#{% block page_title %}Điểm danh sinh viên{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#<div class="container-fluid">#}
+{#    <div class="table-container">#}
+{#        <h5 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Chọn lớp học để điểm danh</h5>#}
+{##}
+{#        {% if courses %}#}
+{#        <div class="row g-3">#}
+{#            {% for course in courses %}#}
+{#            <div class="col-md-6">#}
+{#                <div class="card {% if course.attendance_locked %}border-success{% endif %}">#}
+{#                    <div class="card-body">#}
+{#                        <div class="d-flex justify-content-between align-items-start">#}
+{#                            <h6 class="card-title">{{ course.subject.name }}</h6>#}
+{#                            {% if course.attendance_locked %}#}
+{#                                <span class="badge bg-success">#}
+{#                                    <i class="fas fa-lock"></i> Đã kết thúc#}
+{#                                </span>#}
+{#                            {% endif %}#}
+{#                        </div>#}
+{#                        <p class="card-text">#}
+{#                            <i class="fas fa-users me-2"></i>Lớp: {{ course.class_assigned.name }}<br>#}
+{#                            <i class="fas fa-calendar me-2"></i>Học kỳ: {{ course.semester }}<br>#}
+{#                            <i class="fas fa-clock me-2"></i>{{ course.schedule }}#}
+{#                        </p>#}
+{##}
+{#                        <div class="btn-group w-100" role="group">#}
+{#                            {% if not course.attendance_locked %}#}
+{#                                <a href="{% url 'core:teacher_attendance_form' course.pk %}"#}
+{#                                   class="btn btn-success btn-sm">#}
+{#                                    <i class="fas fa-clipboard-list me-1"></i>Điểm danh#}
+{#                                </a>#}
+{#                            {% endif %}#}
+{##}
+{#                            <a href="{% url 'core:teacher_attendance_summary' course.pk %}"#}
+{#                               class="btn btn-outline-primary btn-sm">#}
+{#                                <i class="fas fa-chart-bar me-1"></i>Tổng quan#}
+{#                            </a>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% else %}#}
+{#        <div class="alert alert-info">#}
+{#            <i class="fas fa-info-circle me-2"></i>#}
+{#            Bạn chưa được phân công giảng dạy lớp nào.#}
+{#        </div>#}
+{#        {% endif %}#}
+{#    </div>#}
+{#</div>#}
+{#{% endblock %}#}

@@ -1,0 +1,296 @@
+{# admin/students/detail.html #}
+{% extends 'core/base.html' %}
+
+{% block title %}Chi tiết Sinh viên{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Chi tiết Sinh viên{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Thông tin sinh viên -->
+    <div class="table-container mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-user-graduate me-2"></i>Thông tin sinh viên</h5>
+            <div>
+                <a href="{% url 'core:student_update' student.pk %}" class="btn btn-primary btn-sm me-2">
+                    <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                </a>
+                <a href="{% url 'core:student_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Mã sinh viên:</th>
+                        <td><strong class="text-primary">{{ student.student_id }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Họ và tên:</th>
+                        <td><strong>{{ student.user.get_full_name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Username:</th>
+                        <td>{{ student.user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ student.user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Số điện thoại:</th>
+                        <td>{{ student.user.phone|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Lớp:</th>
+                        <td>
+{#                            {% if student.class_assigned %}#}
+{#                                <a href="{% url 'core:class_detail' student.class_assigned.pk %}" class="text-decoration-none">#}
+{#                                    {{ student.class_assigned.name }}#}
+{#                                </a>#}
+{#                                {% if student.class_assigned.is_completed %}#}
+{#                                    <span class="badge bg-dark ms-2">#}
+{#                                        <i class="fas fa-graduation-cap"></i> Đã hoàn thành#}
+{#                                    </span>#}
+{#                                {% endif %}#}
+{#                            {% else %}#}
+{#                                <span class="text-muted">Chưa phân lớp</span>#}
+{#                            {% endif %}#}
+
+                            {% if student.class_assigned and student.class_assigned.pk %}
+                                <a href="{% url 'core:student_detail' student.class_assigned.pk %}" class="text-decoration-none">
+                                    {{ student.class_assigned.name }}
+                                </a>
+                                {% if student.class_assigned.is_completed %}
+                                    <span class="badge bg-dark ms-2">
+                                        <i class="fas fa-graduation-cap"></i> Đã hoàn thành
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Chưa phân lớp</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>
+                            {% if student.class_assigned %}
+                                {{ student.class_assigned.department.name }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Ngày sinh:</th>
+                        <td>{{ student.date_of_birth|date:"d/m/Y"|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Địa chỉ:</th>
+                        <td>{{ student.address|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Thống kê học tập -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-graduation-cap fa-2x text-success mb-2"></i>
+                <div class="stats-number text-success">{{ gpa_4 }}</div>
+                <div class="text-muted">GPA (4.0)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-star fa-2x text-primary mb-2"></i>
+                <div class="stats-number text-primary">{{ gpa_10 }}</div>
+                <div class="text-muted">Điểm TB (10)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-book fa-2x text-info mb-2"></i>
+                <div class="stats-number text-info">{{ total_credits }}</div>
+                <div class="text-muted">Tín chỉ tích lũy</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card text-center">
+                <i class="fas fa-chart-bar fa-2x text-warning mb-2"></i>
+                <div class="stats-number text-warning">{{ graded_subjects }}/{{ total_subjects }}</div>
+                <div class="text-muted">Môn có điểm</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Thống kê theo xếp loại -->
+    <div class="table-container mb-4">
+        <h6><i class="fas fa-chart-pie me-2"></i>Thống kê theo xếp loại</h6>
+        <div class="row text-center mt-3">
+            <div class="col">
+                <div class="p-3 bg-success bg-opacity-10 rounded">
+                    <h3 class="text-success">{{ excellent }}</h3>
+                    <small>Giỏi (≥8.5)</small>
+                </div>
+            </div>
+            <div class="col">
+                <div class="p-3 bg-primary bg-opacity-10 rounded">
+                    <h3 class="text-primary">{{ good }}</h3>
+                    <small>Khá (7.0-8.4)</small>
+                </div>
+            </div>
+            <div class="col">
+                <div class="p-3 bg-warning bg-opacity-10 rounded">
+                    <h3 class="text-warning">{{ average }}</h3>
+                    <small>TB (5.5-6.9)</small>
+                </div>
+            </div>
+            <div class="col">
+                <div class="p-3 bg-danger bg-opacity-10 rounded">
+                    <h3 class="text-danger">{{ below_average }}</h3>
+                    <small>TB yếu (4.0-5.4)</small>
+                </div>
+            </div>
+            <div class="col">
+                <div class="p-3 bg-dark bg-opacity-10 rounded">
+                    <h3 class="text-dark">{{ weak }}</h3>
+                    <small>Yếu (<4.0)</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bảng điểm chi tiết -->
+    <div class="table-container">
+        <h5 class="mb-3">
+            <i class="fas fa-star me-2"></i>Bảng điểm chi tiết
+            <small class="text-muted">({{ total_subjects }} môn học)</small>
+        </h5>
+        
+        {% if grades %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-success">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 100px;">Mã môn</th>
+                        <th>Tên môn học</th>
+                        <th style="width: 80px;">Tín chỉ</th>
+                        <th>Giảng viên</th>
+                        <th style="width: 100px;">Học kỳ</th>
+                        <th style="width: 90px;">Điểm GK</th>
+                        <th style="width: 90px;">Điểm CK</th>
+                        <th style="width: 90px;">Điểm TB</th>
+                        <th style="width: 100px;">Điểm chữ</th>
+                        <th style="width: 120px;">Xếp loại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grade in grades %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-primary">{{ grade.course.subject.code }}</span></td>
+                        <td><strong>{{ grade.course.subject.name }}</strong></td>
+                        <td class="text-center">{{ grade.course.subject.credits }}</td>
+                        <td>
+                            {% if grade.course.teacher %}
+                                {{ grade.course.teacher.user.get_full_name }}
+                            {% else %}
+                                <span class="text-muted">Chưa phân công</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-secondary">{{ grade.course.semester }}</span></td>
+                        <td class="text-center">
+                            {% if grade.midterm %}
+                                {{ grade.midterm }}
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if grade.final %}
+                                {{ grade.final }}
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if grade.total %}
+                                <strong class="
+                                    {% if grade.total >= 8.5 %}text-success
+                                    {% elif grade.total >= 7.0 %}text-primary
+                                    {% elif grade.total >= 5.5 %}text-warning
+                                    {% elif grade.total >= 4.0 %}text-danger
+                                    {% else %}text-dark{% endif %}">
+                                    {{ grade.total }}
+                                </strong>
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if grade.total %}
+                                <span class="badge
+                                    {% if grade.get_grade_letter == 'A' %}bg-success
+                                    {% elif grade.get_grade_letter == 'B+' or grade.get_grade_letter == 'B' %}bg-primary
+                                    {% elif grade.get_grade_letter == 'C+' or grade.get_grade_letter == 'C' %}bg-warning
+                                    {% elif grade.get_grade_letter == 'D+' or grade.get_grade_letter == 'D' %}bg-danger
+                                    {% else %}bg-dark{% endif %}">
+                                    {{ grade.get_grade_letter }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if grade.total %}
+                                <span class="badge
+                                    {% if grade.get_classification == 'Giỏi' %}bg-success
+                                    {% elif grade.get_classification == 'Khá' %}bg-primary
+                                    {% elif grade.get_classification == 'Trung bình' %}bg-warning
+                                    {% elif grade.get_classification == 'TB yếu' %}bg-danger
+                                    {% else %}bg-dark{% endif %}">
+                                    {{ grade.get_classification }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">Chưa có</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Ghi chú -->
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle me-2"></i>Ghi chú:</h6>
+            <ul class="mb-0">
+                <li><strong>Điểm TB:</strong> Được tính theo công thức: GK × 0.4 + CK × 0.6</li>
+                <li><strong>GPA:</strong> Điểm trung bình có trọng số theo số tín chỉ với thang điểm 4</li>
+                <li><strong>Thang điểm chữ:</strong> A (≥8.5), B+ (8.0-8.4), B (7.0-7.9), C+ (6.5-6.9), C (5.5-6.4), D+ (5.0-5.4), D (4.0-4.9), F (<4.0)</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Sinh viên này chưa có điểm môn học nào.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

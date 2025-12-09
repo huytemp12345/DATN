@@ -1,0 +1,195 @@
+{#admin/students#}
+{% extends 'core/base.html' %}
+
+{% block title %}Import Sinh viên{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Import Sinh viên từ File{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="table-container">
+                <!-- Hướng dẫn -->
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Hướng dẫn:</h6>
+                    <ol class="mb-2">
+                        <li>File phải có định dạng <strong>.xlsx, .xls</strong> hoặc <strong>.csv</strong></li>
+                        <li>Dòng đầu tiên là tiêu đề các cột (bắt buộc)</li>
+                        <li>Các cột bắt buộc: <strong>Mã SV, Họ, Tên, Email, Lớp</strong></li>
+                        <li>Các cột tùy chọn: Số điện thoại, Ngày sinh (mm/dd/yyyy), Địa chỉ</li>
+                        <li>Username và Password sẽ tự động = Mã SV</li>
+                    </ol>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#sampleModal">
+                        <i class="fas fa-table me-1"></i>Xem cấu trúc file mẫu
+                    </button>
+                </div>
+                
+                <!-- Form Upload -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="fas fa-upload me-2"></i>Upload File</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.file.id_for_label }}" class="form-label">
+                                    Chọn file Excel hoặc CSV <span class="text-danger">*</span>
+                                </label>
+                                {{ form.file }}
+                                <small class="form-text text-muted d-block mt-1">
+                                    {{ form.file.help_text }}
+                                </small>
+                                {% if form.file.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.file.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'core:student_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Quay lại
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-arrow-right me-2"></i>Tiếp tục
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal File Mẫu -->
+<div class="modal fade" id="sampleModal" tabindex="-1" aria-labelledby="sampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sampleModalLabel">
+                    <i class="fas fa-file-excel me-2"></i>Cấu trúc file mẫu
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Lưu ý:</strong> Tên các cột phải khớp chính xác như bảng dưới đây!
+                </div>
+                
+                <p><strong>Các cột theo thứ tự:</strong></p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cột 1</th>
+                                <th>Cột 2</th>
+                                <th>Cột 3</th>
+                                <th>Cột 4</th>
+                                <th>Cột 5</th>
+                                <th>Cột 6</th>
+                                <th>Cột 7</th>
+                                <th>Cột 8</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-info">
+                                <td><strong>Mã SV</strong> <span class="text-danger">*</span></td>
+                                <td><strong>Họ</strong> <span class="text-danger">*</span></td>
+                                <td><strong>Tên</strong> <span class="text-danger">*</span></td>
+                                <td><strong>Email</strong> <span class="text-danger">*</span></td>
+                                <td><strong>Số điện thoại</strong></td>
+                                <td><strong>Ngày sinh</strong></td>
+                                <td><strong>Địa chỉ</strong></td>
+                                <td><strong>Lớp</strong> <span class="text-danger">*</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <p class="mt-3"><strong>Ví dụ dữ liệu:</strong></p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-sm">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Mã SV</th>
+                                <th>Họ</th>
+                                <th>Tên</th>
+                                <th>Email</th>
+                                <th>Số điện thoại</th>
+                                <th>Ngày sinh</th>
+                                <th>Địa chỉ</th>
+                                <th>Lớp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2024001</td>
+                                <td>Nguyễn Văn</td>
+                                <td>An</td>
+                                <td>an.nv@email.com</td>
+                                <td>0123456789</td>
+                                <td>01/01/2005</td>
+                                <td>Hà Nội</td>
+                                <td>K20CNTT01</td>
+                            </tr>
+                            <tr>
+                                <td>2024002</td>
+                                <td>Trần Thị</td>
+                                <td>Bình</td>
+                                <td>binh.tt@email.com</td>
+                                <td>0987654321</td>
+                                <td>15/03/2005</td>
+                                <td>TP.HCM</td>
+                                <td>K20CNTT01</td>
+                            </tr>
+                            <tr>
+                                <td>2024003</td>
+                                <td>Lê Văn</td>
+                                <td>Cường</td>
+                                <td>cuong.lv@email.com</td>
+                                <td>0912345678</td>
+                                <td>20/05/2005</td>
+                                <td>Đà Nẵng</td>
+                                <td>K20CNTT02</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info mt-3 mb-0">
+                    <p class="mb-2">
+                        <span class="text-danger">*</span> = Cột bắt buộc (không được để trống)
+                    </p>
+                    <p class="mb-2">
+                        <strong>Định dạng ngày sinh:</strong> mm/dd/yyyy (VD: 09/27/2003)
+                    </p>
+                    <p class="mb-2">
+                        <strong>Tên lớp:</strong> Phải khớp chính xác với tên lớp đã có trong hệ thống
+                    </p>
+                    <p class="mb-0">
+                        <strong>Sau khi import:</strong> Username và Password mặc định là Mã SV
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{# admin/classes/detail.html #}
+{% extends 'core/base.html' %}
+
+{% block title %}Chi tiết Lớp{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Chi tiết Lớp{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Thông tin lớp -->
+    <div class="table-container mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-info-circle me-2"></i>Thông tin lớp</h5>
+            <div>
+                <a href="{% url 'core:class_update' class_obj.pk %}" class="btn btn-primary btn-sm me-2">
+                    <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                </a>
+                <a href="{% url 'core:class_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Tên lớp:</th>
+                        <td><strong>{{ class_obj.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>{{ class_obj.department.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Chương trình:</th>
+                        <td>
+                            {% if class_obj.program %}
+                                {{ class_obj.program.name }}
+                            {% else %}
+                                <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Năm học:</th>
+                        <td>{{ class_obj.year }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 200px;">Học kỳ hiện tại:</th>
+                        <td>
+                            {% if class_obj.current_semester == 9 %}
+                                <span class="badge bg-dark">
+                                    <i class="fas fa-graduation-cap"></i> Đã hoàn thành
+                                </span>
+                            {% else %}
+                                <span class="badge bg-primary">Kỳ {{ class_obj.current_semester }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Tối đa:</th>
+                        <td>{{ class_obj.student_count }} sinh viên</td>
+                    </tr>
+                    <tr>
+                        <th>Số sinh viên:</th>
+                        <td>
+                            <span class="badge bg-success">{{ total_students }} sinh viên</span>
+                        </td>
+                    </tr>
+{#                    <tr>#}
+{#                        <th>Số lớp học phần:</th>#}
+{#                        <td>#}
+{#                            <span class="badge bg-info">{{ class_obj.courses.count }} lớp</span>#}
+{#                        </td>#}
+{#                    </tr>#}
+                </table>
+            </div>
+        </div>
+    </div>
+
+{#    <!-- Thống kê nhanh -->#}
+{#    <div class="row g-3 mb-4">#}
+{#        <div class="col-md-4">#}
+{#            <div class="stats-card text-center">#}
+{#                <i class="fas fa-users fa-2x text-primary mb-2"></i>#}
+{#                <div class="stats-number text-primary">{{ total_students }}</div>#}
+{#                <div class="text-muted">Tổng sinh viên</div>#}
+{#            </div>#}
+{#        </div>#}
+{#        <div class="col-md-4">#}
+{#            <div class="stats-card text-center">#}
+{#                <i class="fas fa-male fa-2x text-info mb-2"></i>#}
+{#                <div class="stats-number text-info">{{ male_count }}</div>#}
+{#                <div class="text-muted">Nam</div>#}
+{#            </div>#}
+{#        </div>#}
+{#        <div class="col-md-4">#}
+{#            <div class="stats-card text-center">#}
+{#                <i class="fas fa-female fa-2x text-danger mb-2"></i>#}
+{#                <div class="stats-number text-danger">{{ female_count }}</div>#}
+{#                <div class="text-muted">Nữ</div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+
+    <!-- Danh sách sinh viên -->
+    <div class="table-container">
+        <h5 class="mb-3">
+            <i class="fas fa-user-graduate me-2"></i>Danh sách sinh viên
+            <small class="text-muted">({{ total_students }} sinh viên)</small>
+        </h5>
+
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-success">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 120px;">Mã SV</th>
+                        <th>Họ và tên</th>
+                        <th>Giới tính</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-secondary">{{ student.student_id }}</span></td>
+                        <td>
+                            <strong>{{ student.name }}</strong><br>
+                            <small class="text-muted">@{{ student.user.username }}</small>
+                        </td>
+                        <td>
+                            {% if student.user.gender == 'male' %}
+                                <span class="badge bg-primary">Nam</span>
+                            {% elif student.user.gender == 'female' %}
+                                <span class="badge bg-danger">Nữ</span>
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ student.user.email }}</td>
+                        <td>{{ student.user.phone|default:"--" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Lớp này chưa có sinh viên nào.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

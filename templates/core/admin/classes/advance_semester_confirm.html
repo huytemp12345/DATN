@@ -1,0 +1,88 @@
+{#admin/classes#}
+{% extends 'core/base.html' %}
+
+{% block title %}Xác nhận chuyển kỳ{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Xác nhận chuyển kỳ học{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="table-container">
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Xác nhận chuyển kỳ</h5>
+                    <hr>
+                    <p class="mb-0">
+                        Bạn có chắc chắn muốn chuyển lớp <strong>{{ class_obj.name }}</strong> 
+                        từ <strong>Kỳ {{ class_obj.current_semester }}</strong> 
+                        lên <strong>Kỳ {{ new_semester }}</strong>?
+                    </p>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <strong>Thông tin lớp</strong>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless mb-0">
+                            <tr>
+                                <th style="width: 200px;">Tên lớp:</th>
+                                <td>{{ class_obj.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Khoa:</th>
+                                <td>{{ class_obj.department.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Chương trình:</th>
+                                <td>
+                                    {% if class_obj.program %}
+                                        {{ class_obj.program.name }}
+                                    {% else %}
+                                        <span class="text-danger">Chưa có chương trình</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Học kỳ hiện tại:</th>
+                                <td><span class="badge bg-primary">Kỳ {{ class_obj.current_semester }}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Học kỳ mới:</th>
+                                <td><span class="badge bg-success">Kỳ {{ new_semester }}</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Điều gì sẽ xảy ra khi chuyển kỳ?</h6>
+                    <ul class="mb-0">
+                        <li>Học kỳ hiện tại của lớp sẽ tăng từ <strong>Kỳ {{ class_obj.current_semester }}</strong> lên <strong>Kỳ {{ new_semester }}</strong></li>
+                        <li>Hệ thống sẽ tự động tạo <strong>lớp học phần</strong> cho tất cả môn học trong <strong>Kỳ {{ new_semester }}</strong></li>
+                        <li>Giảng viên, lịch học và phòng học sẽ để trống, bạn cần phân công sau</li>
+                        <li>Thao tác này <strong>không thể hoàn tác</strong></li>
+                    </ul>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'core:class_list' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Hủy bỏ
+                        </a>
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-arrow-up me-2"></i>Xác nhận chuyển kỳ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

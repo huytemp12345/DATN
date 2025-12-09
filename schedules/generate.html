@@ -1,0 +1,254 @@
+{#admin/schedules#}
+{% extends 'core/base.html' %}
+
+{% block title %}Lớp giảng dạy{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_teacher.html' %}
+{% endblock %}
+
+{% block page_title %}Lớp giảng dạy{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <h5 class="mb-4"><i class="fas fa-chalkboard me-2"></i>Danh sách môn học đang giảng dạy</h5>
+
+        {% if subjects_with_stats %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th>Môn học</th>
+                        <th>Lớp</th>
+                        <th>Học kỳ</th>
+                        <th>Lịch học</th>
+                        <th>Phòng</th>
+                        <th>Sĩ số</th>
+                        <th style="width: 150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in subjects_with_stats %}
+                    {% for schedule in item.schedules %}
+                    <tr>
+                        {% if forloop.first %}
+                        <td rowspan="{{ item.schedules|length }}">{{ forloop.parentloop.counter }}</td>
+                        <td rowspan="{{ item.schedules|length }}">
+                            <strong>{{ item.subject.name }}</strong><br>
+                            <small class="text-muted">{{ item.subject.code }} ({{ item.subject.credits }} TC)</small>
+                        </td>
+                        {% endif %}
+                        <td>{{ schedule.class_assigned.name }}</td>
+                        <td><span class="badge bg-primary">Kỳ {{ item.subject.semester }}</span></td>
+                        <td>{{ schedule.get_day_of_week_display }}, {{ schedule.start_time|time:"H:i" }}-{{ schedule.end_time|time:"H:i" }}</td>
+                        <td>{{ schedule.room }}</td>
+                        {% if forloop.first %}
+                        <td rowspan="{{ item.schedules|length }}" class="text-center">
+                            <span class="badge bg-info">{{ item.graded_students }}/{{ item.total_students }}</span>
+                        </td>
+                        <td rowspan="{{ item.schedules|length }}">
+                            <a href="{% url 'core:teacher_course_detail' item.subject.pk %}"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="fas fa-eye me-1"></i>Chi tiết
+                            </a>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Bạn chưa được phân công giảng dạy môn nào.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Tạo lịch học tự động{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="table-container">
+                <h5 class="mb-4">
+                    <i class="fas fa-magic me-2"></i>{{ title }}
+                </h5>
+                
+                <div class="alert alert-info mb-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>Hướng dẫn:</h6>
+                    <ul class="mb-0">
+                        <li>Chọn lớp, môn học và giảng viên</li>
+                        <li>Chọn thứ trong tuần (Thứ 2 - Chủ nhật)</li>
+                        <li>Chọn thời gian bắt đầu và kết thúc cho mỗi buổi học</li>
+                        <li>Chọn khoảng thời gian tạo lịch (từ ngày - đến ngày)</li>
+                        <li>Hệ thống sẽ tự động tạo lịch cho mọi tuần trong khoảng thời gian đã chọn</li>
+                        <li>Nếu trùng lịch, hệ thống sẽ tự động bỏ qua</li>
+                    </ul>
+                </div>
+                
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Thông tin cơ bản -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin lớp học</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.class_assigned.id_for_label }}" class="form-label">
+                                        {{ form.class_assigned.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.class_assigned }}
+                                    {% if form.class_assigned.errors %}
+                                    <div class="text-danger small mt-1">{{ form.class_assigned.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.subject.id_for_label }}" class="form-label">
+                                        {{ form.subject.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.subject }}
+                                    {% if form.subject.errors %}
+                                    <div class="text-danger small mt-1">{{ form.subject.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.teacher.id_for_label }}" class="form-label">
+                                        {{ form.teacher.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.teacher }}
+                                    {% if form.teacher.errors %}
+                                    <div class="text-danger small mt-1">{{ form.teacher.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Thời gian và địa điểm -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Thời gian và địa điểm</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.day_of_week.id_for_label }}" class="form-label">
+                                        {{ form.day_of_week.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.day_of_week }}
+                                    {% if form.day_of_week.errors %}
+                                    <div class="text-danger small mt-1">{{ form.day_of_week.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.start_time.id_for_label }}" class="form-label">
+                                        {{ form.start_time.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.start_time }}
+                                    {% if form.start_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.start_time.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.end_time.id_for_label }}" class="form-label">
+                                        {{ form.end_time.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.end_time.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.room.id_for_label }}" class="form-label">
+                                    {{ form.room.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.room }}
+                                <small class="form-text text-muted">VD: 301, A101</small>
+                                {% if form.room.errors %}
+                                <div class="text-danger small mt-1">{{ form.room.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Khoảng thời gian tạo lịch -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0"><i class="fas fa-calendar-week me-2"></i>Khoảng thời gian tạo lịch</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.start_date.id_for_label }}" class="form-label">
+                                        {{ form.start_date.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.start_date }}
+                                    {% if form.start_date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.start_date.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.end_date.id_for_label }}" class="form-label">
+                                        {{ form.end_date.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.end_date }}
+                                    {% if form.end_date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.end_date.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.note.id_for_label }}" class="form-label">
+                                    {{ form.note.label }}
+                                </label>
+                                {{ form.note }}
+                                {% if form.note.errors %}
+                                <div class="text-danger small mt-1">{{ form.note.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'core:schedule_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-success btn-custom">
+                            <i class="fas fa-magic me-2"></i>Tạo lịch tự động
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{#admin/courses#}
+{% extends 'core/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="table-container">
+                <h5 class="mb-4">
+                    <i class="fas fa-calendar-alt me-2"></i>{{ title }}
+                </h5>
+                
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Thông tin cơ bản -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin cơ bản</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.subject.id_for_label }}" class="form-label">
+                                        {{ form.subject.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.subject }}
+                                    {% if form.subject.errors %}
+                                    <div class="text-danger small mt-1">{{ form.subject.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.teacher.id_for_label }}" class="form-label">
+                                        {{ form.teacher.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.teacher }}
+                                    {% if form.teacher.errors %}
+                                    <div class="text-danger small mt-1">{{ form.teacher.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.class_assigned.id_for_label }}" class="form-label">
+                                        {{ form.class_assigned.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.class_assigned }}
+                                    {% if form.class_assigned.errors %}
+                                    <div class="text-danger small mt-1">{{ form.class_assigned.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.semester.id_for_label }}" class="form-label">
+                                        {{ form.semester.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.semester }}
+                                    <small class="form-text text-muted">VD: Kì 1</small>
+                                    {% if form.semester.errors %}
+                                    <div class="text-danger small mt-1">{{ form.semester.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Thông tin lịch học -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Thông tin lịch học</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.schedule.id_for_label }}" class="form-label">
+                                        {{ form.schedule.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.schedule }}
+                                    <small class="form-text text-muted">VD: Thứ 2, 7:30-9:30</small>
+                                    {% if form.schedule.errors %}
+                                    <div class="text-danger small mt-1">{{ form.schedule.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.room.id_for_label }}" class="form-label">
+                                        {{ form.room.label }}
+                                    </label>
+                                    {{ form.room }}
+                                    <small class="form-text text-muted">VD: 301</small>
+                                    {% if form.room.errors %}
+                                    <div class="text-danger small mt-1">{{ form.room.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.max_students.id_for_label }}" class="form-label">
+                                    {{ form.max_students.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.max_students }}
+                                <small class="form-text text-muted">Số sinh viên tối đa có thể đăng ký</small>
+                                {% if form.max_students.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_students.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'core:course_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-dark btn-custom">
+                            <i class="fas fa-save me-2"></i>{{ button_text }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

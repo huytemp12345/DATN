@@ -1,0 +1,120 @@
+{#admin/subjects#}
+{% extends 'core/base.html' %}
+
+{% block title %}Quản lý Môn học{% endblock %}
+
+{% block sidebar %}
+{% include 'core/partials/sidebar_admin.html' %}
+{% endblock %}
+
+{% block page_title %}Quản lý Môn học{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="table-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5><i class="fas fa-book me-2"></i>Danh sách Môn học</h5>
+            <a href="{% url 'core:subject_create' %}" class="btn btn-warning btn-custom">
+                <i class="fas fa-plus me-2"></i>Thêm môn học mới
+            </a>
+        </div>
+        
+        <!-- Filter & Search -->
+        <form method="GET" class="mb-4">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <select name="department" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả khoa --</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if department_filter == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Tìm kiếm theo tên hoặc mã môn..." 
+                           value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-primary w-100" type="submit">
+                        <i class="fas fa-search me-1"></i>Tìm
+                    </button>
+                </div>
+            </div>
+            {% if search_query or department_filter %}
+            <div class="mt-2">
+                <a href="{% url 'core:subject_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                </a>
+            </div>
+            {% endif %}
+        </form>
+        
+        <!-- Table -->
+        {% if subjects %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-warning">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 120px;">Mã môn</th>
+                        <th>Tên môn học</th>
+                        <th style="width: 100px;">Tín chỉ</th>
+                        <th>Khoa</th>
+                        <th style="width: 100px;">Số lớp</th>
+                        <th style="width: 150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-warning text-dark">{{ subject.code }}</span></td>
+                        <td><strong>{{ subject.name }}</strong></td>
+                        <td class="text-center">{{ subject.credits }}</td>
+                        <td>{{ subject.department.name }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-info">{{ subject.courses.count }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'core:subject_update' subject.pk %}" 
+                               class="btn btn-sm btn-outline-primary me-1" 
+                               title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmDelete('{{ subject.name }}', '{% url 'core:subject_delete' subject.pk %}')"
+                                    title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            {% if search_query or department_filter %}
+                Không tìm thấy môn học nào phù hợp.
+            {% else %}
+                Chưa có môn học nào. Hãy thêm môn học mới!
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmDelete(name, url) {
+    if (confirm(`Bạn có chắc chắn muốn xóa môn học "${name}"?\n\nLưu ý: Không thể xóa nếu còn lớp học đang dạy môn này.`)) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

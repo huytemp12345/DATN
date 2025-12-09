@@ -1,0 +1,8 @@
+.grade-input {
+    text-align: center;
+    font-weight: bold;
+}
+
+.grade-input.is-invalid {
+    border-color: #dc3545;
+}
